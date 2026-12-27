@@ -176,6 +176,7 @@ if(NOT DISABLE_NOISE_SHAPING)
     libAACenc/src/noisedet.h
     libAACenc/src/pns_func.h
     )
+endif()
 if(NOT DISABLE_STEREO)
   set(STEREO_SRC
     libAACenc/src/ms_stereo.cpp
@@ -184,11 +185,10 @@ if(NOT DISABLE_STEREO)
     libAACenc/src/intensity.h
     )
 endif()
-endif()
 set(AACENC_SRC
   ${META_SRC}
   ${MPS_SRC}
-  ${PNS_SRC}
+  ${PNSENC_SRC}
   ${STEREO_SRC}
   libAACenc/src/aacEnc_ram.cpp
   libAACenc/src/aacEnc_rom.cpp
