@@ -131,6 +131,7 @@ static const SFB_INFO_TAB sfbInfoTab[] = {
 };
 
 /* 22050 and 24000 Hz */
+#ifndef DISABLE_LOW_DELAY
 static const SFB_PARAM_LONG p_22050_long_512 = {
     31, {4,  4,  4,  4,  4,  4,  4,  4,  4,  4,  4,  8,  8,  8,  12, 12,
          12, 16, 20, 24, 28, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32}};
@@ -184,6 +185,7 @@ static const SFB_INFO_TAB sfbInfoTabLD480[] = {
     {192000, &p_44100_long_480, NULL}, {256000, &p_44100_long_480, NULL},
     {352800, &p_44100_long_480, NULL}, {384000, &p_44100_long_480, NULL},
 };
+#endif
 
 /* Fixed point precision definitions */
 #define Q_BARCVAL (25)
@@ -208,6 +210,7 @@ AAC_ENCODER_ERROR FDKaacEnc_initSfbTable(const LONG sampleRate,
       sfbInfo = sfbInfoTab;
       size = (INT)(sizeof(sfbInfoTab) / sizeof(SFB_INFO_TAB));
       break;
+#ifndef DISABLE_LOW_DELAY
     case 512:
       sfbInfo = sfbInfoTabLD512;
       size = sizeof(sfbInfoTabLD512);
@@ -216,6 +219,7 @@ AAC_ENCODER_ERROR FDKaacEnc_initSfbTable(const LONG sampleRate,
       sfbInfo = sfbInfoTabLD480;
       size = sizeof(sfbInfoTabLD480);
       break;
+#endif
     default:
       return AAC_ENC_INVALID_FRAME_LENGTH;
   }

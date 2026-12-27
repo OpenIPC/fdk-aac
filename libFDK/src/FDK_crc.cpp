@@ -108,6 +108,7 @@ amm-info@iis.fraunhofer.de
  * \brief  This table defines precalculated lookup tables for crc polynom  x^16
  * + x^15 + x^2 + x^0.
  */
+#if !defined(DISABLE_TRANSPORT_ENCODER) || !defined(DISABLE_DECODERS)
 static const USHORT crcLookup_16_15_2_0[256] = {
     0x0000, 0x8005, 0x800f, 0x000a, 0x801b, 0x001e, 0x0014, 0x8011, 0x8033,
     0x0036, 0x003c, 0x8039, 0x0028, 0x802d, 0x8027, 0x0022, 0x8063, 0x0066,
@@ -210,6 +211,7 @@ static const USHORT crcLookup_16_15_5_0[256] = {
     0x14e2, 0x9447, 0x1466, 0x1424, 0x9405, 0x954f, 0x156e, 0x152c, 0x950d,
     0x15a8, 0x9589, 0x95cb, 0x15ea,
 };
+#endif
 
 /*--------------- function declarations --------------------*/
 
@@ -243,6 +245,7 @@ void FDKcrcInit(HANDLE_FDK_CRCINFO hCrcInfo, const UINT crcPoly,
   hCrcInfo->pCrcLookup =
       0; /* Preset 0 for "crcLen" != 16 or unknown 16-bit polynoms "crcPoly" */
 
+#if !defined(DISABLE_TRANSPORT_ENCODER) || !defined(DISABLE_DECODERS)
   if (hCrcInfo->crcLen == 16) {
     switch (crcPoly) {
       case 0x8021:
@@ -260,6 +263,7 @@ void FDKcrcInit(HANDLE_FDK_CRCINFO hCrcInfo, const UINT crcPoly,
         break;
     }
   }
+#endif
 }
 
 void FDKcrcReset(HANDLE_FDK_CRCINFO hCrcInfo) {

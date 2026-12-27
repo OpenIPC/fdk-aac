@@ -1801,11 +1801,15 @@ void fft(int length, FIXP_DBL *pInput, INT *pScalefactor) {
   /* Ensure, that the io-ptr is always (at least 8-byte) aligned */
   C_ALLOC_ALIGNED_CHECK(pInput);
 
+#ifndef DISABLE_LOW_DELAY
   if (length == 32) {
     fft_32(pInput);
     *pScalefactor += SCALEFACTOR32;
-  } else {
+  } else
+#endif
+  {
     switch (length) {
+#ifndef DISABLE_LOW_DELAY
       case 16:
         fft_16(pInput);
         *pScalefactor += SCALEFACTOR16;
@@ -1862,10 +1866,12 @@ void fft(int length, FIXP_DBL *pInput, INT *pScalefactor) {
         fft60(pInput);
         *pScalefactor += SCALEFACTOR60;
         break;
+#endif
       case 64:
         dit_fft(pInput, 6, SineTable512, 512);
         *pScalefactor += SCALEFACTOR64;
         break;
+#ifndef DISABLE_LOW_DELAY
       case 80:
         fft80(pInput);
         *pScalefactor += SCALEFACTOR80;
@@ -1878,10 +1884,12 @@ void fft(int length, FIXP_DBL *pInput, INT *pScalefactor) {
         fft120(pInput);
         *pScalefactor += SCALEFACTOR120;
         break;
+#endif
       case 128:
         dit_fft(pInput, 7, SineTable512, 512);
         *pScalefactor += SCALEFACTOR128;
         break;
+#ifndef DISABLE_LOW_DELAY
       case 192:
         fft192(pInput);
         *pScalefactor += SCALEFACTOR192;
@@ -1890,10 +1898,12 @@ void fft(int length, FIXP_DBL *pInput, INT *pScalefactor) {
         fft240(pInput);
         *pScalefactor += SCALEFACTOR240;
         break;
+#endif
       case 256:
         dit_fft(pInput, 8, SineTable512, 512);
         *pScalefactor += SCALEFACTOR256;
         break;
+#ifndef DISABLE_LOW_DELAY
       case 384:
         fft384(pInput);
         *pScalefactor += SCALEFACTOR384;
@@ -1902,6 +1912,7 @@ void fft(int length, FIXP_DBL *pInput, INT *pScalefactor) {
         fft480(pInput);
         *pScalefactor += SCALEFACTOR480;
         break;
+#endif
       case 512:
         dit_fft(pInput, 9, SineTable512, 512);
         *pScalefactor += SCALEFACTOR512;

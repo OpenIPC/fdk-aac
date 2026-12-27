@@ -565,6 +565,7 @@ AAC_ENCODER_ERROR FDKaacEnc_psyMain(INT channels, PSY_ELEMENT *psyElement,
       psyData[ch]->lowpassLine = hThisPsyConf[ch]->lowpassLine;
     }
 
+#ifndef DISABLE_LOW_DELAY
     if (hThisPsyConf[ch]->filterbank == FB_ELD) {
       if (FDKaacEnc_Transform_Real_Eld(
               psyStatic[ch]->psyInputBuffer, psyData[ch]->mdctSpectrum,
@@ -575,7 +576,9 @@ AAC_ENCODER_ERROR FDKaacEnc_psyMain(INT channels, PSY_ELEMENT *psyElement,
               psyStatic[ch]->overlapAddBuffer) != 0) {
         return AAC_ENC_UNSUPPORTED_FILTERBANK;
       }
-    } else {
+    } else
+#endif
+    {
       if (FDKaacEnc_Transform_Real(
               psyStatic[ch]->psyInputBuffer, psyData[ch]->mdctSpectrum,
               psyStatic[ch]->blockSwitchingControl.lastWindowSequence,

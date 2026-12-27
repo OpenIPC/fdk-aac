@@ -116,6 +116,7 @@ static const BANDWIDTH_TAB bandWidthTable[] = {
     {28000, 9600, 13050},  {40000, 12060, 14260}, {56000, 13950, 15500},
     {72000, 14200, 16120}, {96000, 17000, 17000}, {576001, 17000, 17000}};
 
+#ifndef DISABLE_LOW_DELAY
 static const BANDWIDTH_TAB bandWidthTable_LD_22050[] = {
     {8000, 2000, 2400},    {12000, 2500, 2700},   {16000, 3300, 3100},
     {24000, 6250, 7200},   {32000, 9200, 10500},  {40000, 16000, 16000},
@@ -143,6 +144,7 @@ static const BANDWIDTH_TAB bandWidthTable_LD_48000[] = {
     {64000, 14300, 15400},  {80000, 16000, 16200}, {96000, 16500, 16000},
     {128000, 16000, 16000}, {614401, 16000, 16000}};
 
+#endif
 typedef struct {
   AACENC_BITRATE_MODE bitrateMode;
   int bandWidthMono;
@@ -173,6 +175,7 @@ static INT GetBandwidthEntry(const INT frameLength, const INT sampleRate,
       pBwTab = bandWidthTable;
       bwTabSize = sizeof(bandWidthTable) / sizeof(BANDWIDTH_TAB);
       break;
+#ifndef DISABLE_LOW_DELAY
     case 120:
     case 128:
     case 240:
@@ -209,6 +212,7 @@ static INT GetBandwidthEntry(const INT frameLength, const INT sampleRate,
           break;
       }
       break;
+#endif
     default:
       pBwTab = NULL;
       bwTabSize = 0;
@@ -225,6 +229,7 @@ static INT GetBandwidthEntry(const INT frameLength, const INT sampleRate,
             bandwidth = (entryNo == 0) ? pBwTab[i].bandWidthMono
                                        : pBwTab[i].bandWidth2AndMoreChan;
             break;
+#ifndef DISABLE_LOW_DELAY
           case 120:
           case 128:
           case 240:
@@ -246,6 +251,7 @@ static INT GetBandwidthEntry(const INT frameLength, const INT sampleRate,
                                 q_res) +
                 startBw;
           } break;
+#endif
           default:
             bandwidth = -1;
         }

@@ -4029,6 +4029,13 @@ const FIXP_WTP KBDWindow1024[] = {
  * raster          ][ceil(log2(length)) length 120    ..  960 ] [2:
  * 3/4 of radix 2 raster][ceil(log2(length)) length  96    ..  768 ]
  */
+#ifdef DISABLE_LOW_DELAY
+/* Only the radix 2 slopes; the encoder refuses every other frame length */
+const FIXP_WTP *const windowSlopes[2][4][9] = {
+    {{NULL, SineWindow8, SineWindow16, SineWindow32, SineWindow64,
+      SineWindow128, SineWindow256, SineWindow512, SineWindow1024}},
+    {{NULL, KBDWindow128, KBDWindow256, SineWindow512, KBDWindow1024}}};
+#else
 const FIXP_WTP *const windowSlopes[2][4][9] = {
     { /* Sine */
      {/* Radix 2 */
@@ -4066,6 +4073,7 @@ const FIXP_WTP *const windowSlopes[2][4][9] = {
       SineWindow192, /* This entry might be accessed for erred bit streams. */
       NULL, KBDWindow768},
      {NULL, NULL, NULL, NULL}}};
+#endif
 
 const FIXP_WTP *FDKgetWindowSlope(int length, int shape) {
   const FIXP_WTP *w = NULL;

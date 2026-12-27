@@ -72,6 +72,10 @@ option(DISABLE_TRANSPORT_ENCODER "Turn off transport encoder support" OFF)
 option(DISABLE_NOISE_SHAPING "Turn off noise shaping" OFF)
 option(DISABLE_STEREO "Turn off stereo processing" OFF)
 option(DISABLE_DECODERS "Turn off all decoders" OFF)
+option(DISABLE_LOW_DELAY "Turn off AAC-LD, AAC-ELD and every frame length but 1024 (needs DISABLE_DECODERS and DISABLE_SBR_ENCODER)" OFF)
+if(DISABLE_LOW_DELAY AND NOT (DISABLE_DECODERS AND DISABLE_SBR_ENCODER))
+  message(FATAL_ERROR "DISABLE_LOW_DELAY needs DISABLE_DECODERS and DISABLE_SBR_ENCODER: they use the transforms it removes")
+endif()
 
 # Checks
 
@@ -550,15 +554,23 @@ endif()
 if(DISABLE_NOISE_SHAPING)
   target_compile_definitions(fdk-aac PRIVATE DISABLE_NOISE_SHAPING)
 endif()
+if(DISABLE_DECODERS)
+  target_compile_definitions(fdk-aac PRIVATE DISABLE_DECODERS)
+endif()
 if(DISABLE_STEREO)
   target_compile_definitions(fdk-aac PRIVATE DISABLE_STEREO)
+endif()
+if(DISABLE_LOW_DELAY)
+  target_compile_definitions(fdk-aac PRIVATE DISABLE_LOW_DELAY)
 endif()
 
 ### Some compiler options from Makefile.am
 if(MSVC)
   target_compile_options(fdk-aac PRIVATE /EHsc)
 else()
-  target_compile_options(fdk-aac PRIVATE -fno-exceptions -fno-rtti)
+  # A section per function and table lets --gc-sections drop the unused ones
+  target_compile_options(fdk-aac PRIVATE -fno-exceptions -fno-rtti
+    -ffunction-sections -fdata-sections)
 endif()
 
 ### Set proper name for MinGW or Cygwin DLL

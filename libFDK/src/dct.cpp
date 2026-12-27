@@ -141,6 +141,7 @@ void dct_getTables(const FIXP_WTP **ptwiddle, const FIXP_STP **sin_twiddle,
       *sin_step = 1 << (10 - ld2_length);
       twiddle = windowSlopes[0][0][ld2_length - 1];
       break;
+#ifndef DISABLE_LOW_DELAY
     case 0x7: /* 10 ms */
       *sin_twiddle = SineTable480;
       *sin_step = 1 << (8 - ld2_length);
@@ -156,6 +157,7 @@ void dct_getTables(const FIXP_WTP **ptwiddle, const FIXP_STP **sin_twiddle,
       *sin_step = 1 << (6 - ld2_length);
       twiddle = windowSlopes[0][3][ld2_length];
       break;
+#endif
     default:
       *sin_twiddle = NULL;
       *sin_step = 0;

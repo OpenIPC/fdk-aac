@@ -296,6 +296,7 @@ typedef struct {
 /**
  * \brief  This table defines ELD/SBR default configurations.
  */
+#ifndef DISABLE_LOW_DELAY
 static const ELD_SBR_CONFIGURATOR eldSbrAutoConfigTab[] = {
     {1, 48000, 0, 2, MODE_1},      {1, 48000, 64000, 0, MODE_1},
 
@@ -360,6 +361,7 @@ static const ELD_SBR_CONFIGURATOR *eldSbrConfigurator(const ULONG nChannels,
 
   return pSetup;
 }
+#endif
 
 static inline INT isSbrActive(const HANDLE_AACENC_CONFIG hAacConfig) {
   INT sbrUsed = 0;
@@ -1111,6 +1113,7 @@ static AACENC_ERROR FDKaacEnc_AdjustEncSettings(HANDLE_AACENCODER hAacEncoder,
     }
   }
 
+#ifndef DISABLE_LOW_DELAY
   if ((hAacConfig->audioObjectType == AOT_ER_AAC_ELD) &&
       !(hAacConfig->syntaxFlags & AC_ELD_DOWNSCALE) &&
       (config->userSbrEnabled == (UCHAR)-1) && (config->userSbrRatio == 0) &&
@@ -1134,6 +1137,7 @@ static AACENC_ERROR FDKaacEnc_AdjustEncSettings(HANDLE_AACENCODER hAacEncoder,
     }
   }
 
+#endif
   {
     UCHAR tpSignaling =
         getSbrSignalingMode(hAacConfig->audioObjectType, config->userTpType,
@@ -2205,8 +2209,10 @@ AACENC_ERROR aacEncoder_SetParam(const HANDLE_AACENCODER hAacEncoder,
             FDK_FALLTHROUGH;
           case AOT_AAC_LC:
           case AOT_MP2_AAC_LC:
+#ifndef DISABLE_LOW_DELAY
           case AOT_ER_AAC_LD:
           case AOT_ER_AAC_ELD:
+#endif
             if (!(hAacEncoder->encoder_modis & (ENC_MODE_FLAG_AAC))) {
               err = AACENC_INVALID_CONFIG;
               goto bail;
@@ -2322,12 +2328,14 @@ AACENC_ERROR aacEncoder_SetParam(const HANDLE_AACENCODER hAacEncoder,
       if (settings->userFramelength != value) {
         switch (value) {
           case 1024:
+#ifndef DISABLE_LOW_DELAY
           case 512:
           case 480:
           case 256:
           case 240:
           case 128:
           case 120:
+#endif
             if ((value << 1) == 480 || (value << 1) == 512) {
               settings->userDownscaleFactor = 2;
             } else if ((value << 2) == 480 || (value << 2) == 512) {

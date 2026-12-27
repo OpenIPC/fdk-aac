@@ -119,6 +119,7 @@ static const FIXP_DBL acfWindowShort[4 + 3 + 1] = {
     0x7fffffff, 0x7e000000, 0x78000000, 0x6e000000,
     0x60000000, 0x4e000000, 0x38000000, 0x1e000000};
 
+#ifndef DISABLE_LOW_DELAY
 typedef struct {
   INT bitRateFrom[2];                  /* noneSbr=0, useSbr=1 */
   INT bitRateTo[2];                    /* noneSbr=0, useSbr=1 */
@@ -185,6 +186,7 @@ static const TNS_INFO_TAB tnsInfoTab[] = {
        {FL2_TIMERES_FIX(0.4f), FL2_TIMERES_FIX(1.0f)},
        1}}}};
 
+#endif
 typedef struct {
   INT samplingRate;
   SCHAR maxBands[2]; /* long=0; short=1 */
@@ -196,6 +198,7 @@ static const TNS_MAX_TAB_ENTRY tnsMaxBandsTab1024[] = {
     {44100, {42, 14}}, {32000, {51, 14}}, {24000, {46, 14}}, {22050, {46, 14}},
     {16000, {42, 14}}, {12000, {42, 14}}, {11025, {42, 14}}, {8000, {39, 14}}};
 
+#ifndef DISABLE_LOW_DELAY
 static const TNS_MAX_TAB_ENTRY tnsMaxBandsTab120[] = {
     {48000, {12, -1}}, /* 48000 */
     {44100, {12, -1}}, /* 44100 */
@@ -241,12 +244,14 @@ static const TNS_MAX_TAB_ENTRY tnsMaxBandsTab512[] = {{48000, {31, -1}},
                                                       {24000, {31, -1}},
                                                       {22050, {31, -1}}};
 
+#endif
 static void FDKaacEnc_Parcor2Index(const FIXP_LPC *parcor, INT *RESTRICT index,
                                    const INT order, const INT bitsPerCoeff);
 
 static void FDKaacEnc_Index2Parcor(const INT *index, FIXP_LPC *RESTRICT parcor,
                                    const INT order, const INT bitsPerCoeff);
 
+#ifndef DISABLE_LOW_DELAY
 static void FDKaacEnc_CalcGaussWindow(FIXP_DBL *win, const int winSize,
                                       const INT samplingRate,
                                       const INT transformResolution,
@@ -269,6 +274,7 @@ static const TNS_PARAMETER_TABULATED *FDKaacEnc_GetTnsParam(const INT bitRate,
   return tnsConfigTab;
 }
 
+#endif
 static INT getTnsMaxBands(const INT sampleRate, const INT granuleLength,
                           const INT isShortBlock) {
   int i;
@@ -282,6 +288,7 @@ static INT getTnsMaxBands(const INT sampleRate, const INT granuleLength,
       pMaxBandsTab = tnsMaxBandsTab1024;
       maxBandsTabSize = sizeof(tnsMaxBandsTab1024) / sizeof(TNS_MAX_TAB_ENTRY);
       break;
+#ifndef DISABLE_LOW_DELAY
     case 120:
       pMaxBandsTab = tnsMaxBandsTab120;
       maxBandsTabSize = sizeof(tnsMaxBandsTab120) / sizeof(TNS_MAX_TAB_ENTRY);
@@ -306,6 +313,7 @@ static INT getTnsMaxBands(const INT sampleRate, const INT granuleLength,
       pMaxBandsTab = tnsMaxBandsTab512;
       maxBandsTabSize = sizeof(tnsMaxBandsTab512) / sizeof(TNS_MAX_TAB_ENTRY);
       break;
+#endif
     default:
       numBands = -1;
   }
@@ -468,6 +476,7 @@ AAC_ENCODER_ERROR FDKaacEnc_InitTnsConfiguration(
                        (LONG)sizeof(tC->acfWindow[HIFILT])));
       }
       break;
+#ifndef DISABLE_LOW_DELAY
     case 480:
     case 512: {
       const TNS_PARAMETER_TABULATED *pCfg =
@@ -495,6 +504,7 @@ AAC_ENCODER_ERROR FDKaacEnc_InitTnsConfiguration(
             FALSE; /* no configuration available, disable tns tool */
       }
     } break;
+#endif
     default:
       tC->tnsActive = FALSE; /* no configuration available, disable tns tool */
   }
@@ -1091,6 +1101,7 @@ INT FDKaacEnc_TnsEncode(TNS_INFO *tnsInfo, TNS_DATA *tnsData,
   return (0);
 }
 
+#ifndef DISABLE_LOW_DELAY
 static void FDKaacEnc_CalcGaussWindow(FIXP_DBL *win, const int winSize,
                                       const INT samplingRate,
                                       const INT transformResolution,
@@ -1137,6 +1148,7 @@ static void FDKaacEnc_CalcGaussWindow(FIXP_DBL *win, const int winSize,
     win[i] = scaleValueSaturate(win[i], e1);
   }
 }
+#endif
 
 static INT FDKaacEnc_Search3(FIXP_LPC parcor) {
   INT i, index = 0;
